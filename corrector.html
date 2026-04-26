@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Analizador Pro - UAM 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #eef2f3; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #e74c3c; padding-bottom: 10px; }
+        textarea { width: 100%; height: 180px; margin: 15px 0; padding: 15px; border: 2px solid #bdc3c7; border-radius: 8px; font-size: 16px; resize: none; }
+        button { background-color: #e74c3c; color: white; border: none; padding: 12px 25px; cursor: pointer; border-radius: 6px; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button:hover { background-color: #c0392b; }
+        #resultado { margin-top: 25px; padding: 20px; border-radius: 8px; display: none; }
+        .critico { background: #fdf2f2; border-left: 6px solid #e74c3c; }
+        .exito { background: #f0f9f4; border-left: 6px solid #27ae60; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 10px; color: #34495e; }
+        b { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Analizador de Patrones de Error Específicos</h1>
+    <p>Esta herramienta detecta fallos de tildes y gramática que la IA suele pasar por alto. ¡Supervisión crítica activada!</p>
+    
+    <textarea id="textoAlumno" placeholder="Pega aquí la redacción del alumno..."></textarea>
+    <br>
+    <button onclick="analizarPatrones()">Ejecutar Análisis de Tildes</button>
+
+    <div id="resultado">
+        <h3 id="tituloResultado"></h3>
+        <p id="feedback"></p>
+    </div>
+</div>
+
+<script>
+function analizarPatrones() {
+    let texto = document.getElementById("textoAlumno").value;
+    let feedbackArr = [];
+
+    // 1. DICCIONARIO DE TILDES ESPECÍFICAS (Errores comunes en Secundaria)
+    const tildesFaltantes = [
+        { mal: /\bclimatico\b/gi, bien: "climático" },
+        { mal: /\bcientificos\b/gi, bien: "científicos" },
+        { mal: /\brapido\b/gi, bien: "rápido" },
+        { mal: /\bdificil\b/gi, bien: "difícil" },
+        { mal: /\barboles\b/gi, bien: "árboles" },
+        { mal: /\bsera\b/gi, bien: "será" },
+        { mal: /\besta\b(?= (bien|mal|aquí|allí|rompiendo|derritiendo))/gi, bien: "está (verbo)" },
+        { mal: /\bmas\b/gi, bien: "más (cantidad)" },
+        { mal: /\beconomia\b/gi, bien: "economía" },
+        { mal: /\btecnologia\b/gi, bien: "tecnología" }
+    ];
+
+    // 2. REGLAS GRAMATICALES Y PUNTUACIÓN
+    const reglas = [
+        { reg: /\bhaver\b/gi, msg: "Error crítico: Has escrito <b>'haver'</b>. Debe ser <b>'haber'</b> (verbo) o <b>'a ver'</b> (mirar)." },
+        { reg: /([^.!?¿])\s*$/g, msg: "Falta <b>punto final</b>. Un discurso sin cierre pierde relevancia." },
+        { reg: /\bpor que\b/gi, msg: "Revisa <b>'por que'</b>. Si es causa, va junto: <b>'porque'</b>." },
+        { reg: /\b(yo|el|ella) opino\b/gi, msg: "Detección de <b>Acto de Habla</b>: Estás expresando opinión personal. ¡Bien!" }
+    ];
+
+    // Ejecutar búsqueda de tildes
+    tildesFaltantes.forEach(item => {
+        if (item.mal.test(texto)) {
+            feedbackArr.push(`Falta tilde en <b>"${item.bien}"</b>.`);
+        }
+    });
+
+    // Ejecutar búsqueda de reglas
+    reglas.forEach(item => {
+        if (item.reg.test(texto)) {
+            feedbackArr.push(item.msg);
+        }
+    });
+
+    // MOSTRAR RESULTADOS
+    let divRes = document.getElementById("resultado");
+    let pFeed = document.getElementById("feedback");
+    let tRes = document.getElementById("tituloResultado");
+
+    divRes.style.display = "block";
+    if (feedbackArr.length > 0) {
+        divRes.className = "critico";
+        tRes.innerText = "Sugerencias de Mejora Crítica:";
+        pFeed.innerHTML = "<ul>" + feedbackArr.map(e => `<li>${e}</li>`).join('') + "</ul>";
+    } else {
+        divRes.className = "exito";
+        tRes.innerText = "¡Excelente Supervisión!";
+        pFeed.innerHTML = "No se han detectado los patrones de error típicos. El texto cumple con la ética de verificación.";
+    }
+}
+</script>
+
+</body>
+</html>
